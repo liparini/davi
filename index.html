@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Ciências</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1abc9c, #16a085);
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 1.3em;
+      margin-bottom: 20px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #f1c40f;
+      color: #000;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .options button:hover {
+      background: #f39c12;
+    }
+    #next-btn {
+      margin-top: 20px;
+      background: #2ecc71;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1em;
+      border-radius: 10px;
+      cursor: pointer;
+      display: none;
+    }
+    #next-btn:hover {
+      background: #27ae60;
+    }
+    #score {
+      margin-top: 20px;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧬 Quiz de Ciências</h1>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <button id="next-btn">Próxima Pergunta</button>
+    <div id="score"></div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // 🧬 Ciências Gerais (Fundamental) - 10 perguntas
+      { q: 'Qual planeta é conhecido como o Planeta Vermelho?', options: ['Terra', 'Marte', 'Júpiter', 'Saturno'], answer: 1 },
+      { q: 'O que os pulmões fazem no corpo humano?', options: ['Filtram o sangue', 'Ajudam na digestão', 'Fazem a respiração', 'Controlam os músculos'], answer: 2 },
+      { q: 'Qual destes animais é um mamífero?', options: ['Cobra', 'Sapo', 'Golfinho', 'Galo'], answer: 2 },
+      { q: 'Qual é a fonte principal de energia da Terra?', options: ['Lua', 'Sol', 'Fogo', 'Mar'], answer: 1 },
+      { q: 'A água ferve a quantos graus Celsius?', options: ['50°C', '100°C', '150°C', '200°C'], answer: 1 },
+      { q: 'O que as plantas precisam para fazer fotossíntese?', options: ['Oxigênio e calor', 'Luz solar, água e gás carbônico', 'Som e vento', 'Terra e sal'], answer: 1 },
+      { q: 'Qual é o maior órgão do corpo humano?', options: ['Fígado', 'Coração', 'Pele', 'Pulmão'], answer: 2 },
+      { q: 'De que são formadas as rochas?', options: ['Gelo', 'Minérios', 'Areia e água', 'Terra vegetal'], answer: 1 },
+      { q: 'Qual é o gás essencial para a respiração humana?', options: ['Gás carbônico', 'Oxigênio', 'Nitrogênio', 'Hidrogênio'], answer: 1 },
+      { q: 'O que os astrônomos estudam?', options: ['O corpo humano', 'O espaço e os astros', 'As florestas', 'Os mares'], answer: 1 },
+
+      // 🔥 Meio ambiente e sustentabilidade - 15 perguntas
+      { q: 'O que é reciclagem?', options: ['Reutilizar materiais', 'Jogar fora o lixo', 'Produzir lixo', 'Desmatar florestas'], answer: 0 },
+      { q: 'Qual destas ações ajuda o meio ambiente?', options: ['Desperdiçar água', 'Plantar árvores', 'Queimar lixo', 'Usar muito plástico'], answer: 1 },
+      { q: 'O que significa sustentabilidade?', options: ['Usar recursos sem pensar no futuro', 'Cuidar do planeta para o futuro', 'Evitar o uso de tecnologia', 'Destruir para reconstruir'], answer: 1 },
+      { q: 'Qual destes materiais é reciclável?', options: ['Vidro', 'Comida', 'Folha seca', 'Poeira'], answer: 0 },
+      { q: 'O que causa o aquecimento global?', options: ['Uso de energia solar', 'Desmatamento e poluição', 'Plantar árvores', 'Reciclagem'], answer: 1 },
+      { q: 'Qual gás é responsável pelo efeito estufa?', options: ['Oxigênio', 'Gás carbônico (CO₂)', 'Hidrogênio', 'Ozônio'], answer: 1 },
+      { q: 'Qual a melhor forma de economizar água?', options: ['Deixar a torneira aberta', 'Tomar banhos longos', 'Fechar a torneira ao escovar os dentes', 'Lavar o carro todo dia'], answer: 2 },
+      { q: 'O que devemos fazer com o lixo eletrônico?', options: ['Jogar no lixo comum', 'Enterrar no quintal', 'Levar a locais de coleta', 'Guardar em casa'], answer: 2 },
+      { q: 'O que é energia renovável?', options: ['Que nunca acaba', 'Que vem de petróleo', 'Que é feita só com vento', 'Que não existe'], answer: 0 },
+      { q: 'Qual é o principal problema do desmatamento?', options: ['Mais árvores', 'Perda de biodiversidade', 'Mais ar puro', 'Mais chuva'], answer: 1 },
+      { q: 'O que podemos fazer para reduzir o lixo?', options: ['Reutilizar e reciclar', 'Comprar mais produtos', 'Jogar fora rápido', 'Não separar o lixo'], answer: 0 },
+      { q: 'O que significa coleta seletiva?', options: ['Juntar tudo em um saco só', 'Separar o lixo por tipo', 'Jogar lixo na rua', 'Reciclar só plástico'], answer: 1 },
+      { q: 'Qual recurso natural é indispensável à vida?', options: ['Petróleo', 'Ouro', 'Água', 'Carvão'], answer: 2 },
+      { q: 'O que é uma floresta?', options: ['Um conjunto de árvores', 'Um rio grande', 'Uma rocha', 'Uma montanha'], answer: 0 },
+      { q: 'O que significa biodiversidade?', options: ['Vários tipos de vida no planeta', 'Apenas animais domésticos', 'Vários tipos de pedras', 'Vida na Lua'], answer: 0 },
+
+      // ⚡ Energia, matéria e corpo humano - 10 perguntas
+      { q: 'Qual é a principal fonte de energia elétrica no Brasil?', options: ['Solar', 'Eólica', 'Hidrelétrica', 'Nuclear'], answer: 2 },
+      { q: 'A matéria pode existir em quantos estados físicos?', options: ['2', '3', '4', '5'], answer: 2 },
+      { q: 'O sangue é bombeado pelo:', options: ['Cérebro', 'Pulmões', 'Coração', 'Estômago'], answer: 2 },
+      { q: 'O que é energia cinética?', options: ['Energia do movimento', 'Energia parada', 'Energia do som', 'Energia do frio'], answer: 0 },
+      { q: 'Qual parte do corpo controla nossas ações?', options: ['Cérebro', 'Coração', 'Pulmão', 'Fígado'], answer: 0 },
+      { q: 'O que acontece quando a água congela?', options: ['Evapora', 'Vira gás', 'Vira gelo', 'Desaparece'], answer: 2 },
+      { q: 'Qual é o gás que exalamos ao respirar?', options: ['Oxigênio', 'Hidrogênio', 'Gás carbônico', 'Nitrogênio'], answer: 2 },
+      { q: 'O que é digestão?', options: ['Absorção de luz', 'Transformação dos alimentos', 'Respiração', 'Movimento dos ossos'], answer: 1 },
+      { q: 'Os ossos formam o:', options: ['Sistema nervoso', 'Sistema esquelético', 'Sistema respiratório', 'Sistema muscular'], answer: 1 },
+      { q: 'Qual sentido usamos para cheirar?', options: ['Tato', 'Visão', 'Audição', 'Olfato'], answer: 3 }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreEl = document.getElementById('score');
+
+    function loadQuestion() {
+      const q = QUESTIONS[current];
+      questionEl.textContent = q.q;
+      optionsEl.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      const q = QUESTIONS[current];
+      if (selected === q.answer) {
+        score++;
+        optionsEl.children[selected].style.background = '#2ecc71';
+      } else {
+        optionsEl.children[selected].style.background = '#e74c3c';
+      }
+      Array.from(optionsEl.children).forEach(btn => btn.disabled = true);
+      nextBtn.style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current < QUESTIONS.length) {
+        loadQuestion();
+        nextBtn.style.display = 'none';
+      } else {
+        questionEl.textContent = 'Fim do Quiz!';
+        optionsEl.innerHTML = '';
+        nextBtn.style.display = 'none';
+        scoreEl.textContent = `Sua pontuação final: ${score} / ${QUESTIONS.length}`;
+      }
+    }
+
+    nextBtn.addEventListener('click', nextQuestion);
+    loadQuestion();
+  </script>
+</body>
+</html>
